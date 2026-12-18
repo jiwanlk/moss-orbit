@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#174c43">
+  <link rel="icon" href="data:,">
+  <title>Salary Studio | Salary &amp; CTC calculator</title>
+  <style>
+    :root { color-scheme: light; font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; color: #183c35; background: #f6f7f2; }
+    * { box-sizing: border-box; }
+    body { margin: 0; }
+    main { max-width: 1080px; margin: auto; padding: 40px 24px; }
+    .brand { display: flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 750; }
+    .mark { background: #174c43; color: white; border-radius: 10px; padding: 8px 12px; }
+    header { margin: 48px 0 30px; }
+    .eyebrow { color: #52756a; font-size: 12px; font-weight: 750; letter-spacing: .14em; text-transform: uppercase; }
+    h1 { font-size: clamp(32px, 5vw, 48px); line-height: 1.15; letter-spacing: -.045em; margin: 12px 0; }
+    p { color: #667870; line-height: 1.6; }
+    header p { margin: 0; max-width: 620px; }
+    .layout { display: grid; grid-template-columns: 1.1fr 1fr; gap: 24px; align-items: start; }
+    .panel { background: white; border: 1px solid #dde5dc; border-radius: 22px; padding: 28px; }
+    .panel-heading { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+    h2 { font-size: 20px; margin: 0; letter-spacing: -.025em; }
+    .badge { font-size: 11px; font-weight: 700; background: #edf4ed; border-radius: 20px; padding: 6px 10px; white-space: nowrap; }
+    .intro { font-size: 13px; margin: 10px 0 24px; }
+    .fields { display: grid; grid-template-columns: 1fr 1fr; gap: 22px 16px; }
+    label { display: block; font-size: 13px; font-weight: 650; margin-bottom: 8px; }
+    label span { float: right; color: #7a8980; font-weight: 400; }
+    .input-wrap { display: flex; align-items: center; border: 1px solid #dce4dc; border-radius: 12px; background: #fafbf8; padding: 0 12px; }
+    .input-wrap:focus-within { border-color: #287c66; outline: 3px solid #287c6620; }
+    .input-wrap span { font-size: 11px; color: #7a8980; margin-right: 8px; }
+    input { min-width: 0; width: 100%; border: 0; background: transparent; padding: 15px 0; font: inherit; font-size: 19px; color: #183c35; outline: none; }
+    input[aria-invalid="true"] { color: #ab382e; }
+    input::-webkit-inner-spin-button { appearance: none; }
+    .helper { font-size: 12px; margin: 20px 0 0; }
+    #error { color: #ab382e; font-size: 13px; min-height: 20px; margin: 8px 0; }
+    button { font: inherit; font-size: 12px; font-weight: 600; padding: 9px 12px; background: white; border: 1px solid #dce4dc; border-radius: 8px; color: #315d50; cursor: pointer; }
+    button:hover { background: #edf4ed; }
+    button:focus-visible { outline: 3px solid #287c66; outline-offset: 3px; }
+    .summary { background: #174c43; color: white; border-radius: 22px; padding: 28px; }
+    .summary .eyebrow { color: #bbd7c7; }
+    .amount { font-size: clamp(32px, 4vw, 42px); letter-spacing: -.04em; font-weight: 650; margin: 12px 0 6px; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+    .amount small { font-size: 14px; letter-spacing: 0; font-weight: 400; color: #bcd7ca; }
+    .summary p { color: #bcd7ca; font-size: 12px; margin: 0; }
+    .summary-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; border-top: 1px solid #ffffff26; padding-top: 24px; margin-top: 24px; }
+    .summary-grid span { display: block; color: #bcd7ca; font-size: 12px; margin-bottom: 7px; }
+    .summary-grid strong { font-size: 19px; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+    .note { background: #eaf0e5; padding: 16px 20px; border-radius: 14px; font-size: 12px; line-height: 1.6; margin-top: 16px; color: #526653; }
+    .breakdown { margin-top: 24px; }
+    .table-wrap { overflow-x: auto; }
+    table { border-collapse: collapse; width: 100%; margin-top: 20px; font-size: 13px; font-variant-numeric: tabular-nums; }
+    th { font-size: 11px; color: #76857b; font-weight: 600; padding: 12px 0; text-align: left; }
+    th:not(:first-child), td:not(:first-child) { text-align: right; padding-left: 16px; white-space: nowrap; }
+    td { border-top: 1px solid #edf0e9; padding: 14px 0; }
+    td small { display: block; color: #7a8980; margin-top: 3px; font-size: 11px; }
+    .total { font-weight: 750; }
+    .deduction { color: #a15c4c; }
+    details { border-top: 1px solid #edf0e9; padding-top: 18px; margin-top: 8px; font-size: 12px; color: #617468; }
+    summary { cursor: pointer; font-weight: 600; color: #315d50; }
+    details p { margin-bottom: 0; }
+    footer { margin: 24px 0 0; text-align: center; color: #7a8980; font-size: 11px; line-height: 1.6; }
+    @media (max-width: 700px) { main { padding: 24px 16px; } header { margin-top: 32px; } .layout { grid-template-columns: 1fr; } .panel, .summary { padding: 22px; } }
+    @media (max-width: 380px) { .fields { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <main>
+    <div class="brand"><span class="mark" aria-hidden="true">S.</span> Salary Studio</div>
+    <header>
+      <div class="eyebrow">Know your numbers. Negotiate better.</div>
+      <h1>Your salary, made clear.</h1>
+      <p>See what you earn, what goes to SSF, and what your package is really worth.</p>
+    </header>
+    <div class="layout">
+      <section class="panel" aria-labelledby="inputs-title">
+        <div class="panel-heading"><h2 id="inputs-title">Build your package</h2><span class="badge">NPR / month</span></div>
+        <p class="intro" id="input-help">Edit any amount. The other three update automatically.</p>
+        <div class="fields">
+          <div>
+            <label for="gross">Gross pay (payslip)</label>
+            <div class="input-wrap"><span aria-hidden="true">NPR</span><input id="gross" type="number" min="0" step="any" inputmode="decimal" aria-describedby="input-help error"></div>
+          </div>
+          <div>
+            <label for="ctc">Monthly CTC</label>
+            <div class="input-wrap"><span aria-hidden="true">NPR</span><input id="ctc" type="number" min="0" step="any" inputmode="decimal" aria-describedby="input-help error"></div>
+          </div>
+          <div>
+            <label for="basic">Basic salary <span>60%</span></label>
+            <div class="input-wrap"><span aria-hidden="true">NPR</span><input id="basic" type="number" min="0" step="any" inputmode="decimal" aria-describedby="input-help error"></div>
+          </div>
+          <div>
+            <label for="allowance">Allowance <span>40%</span></label>
+            <div class="input-wrap"><span aria-hidden="true">NPR</span><input id="allowance" type="number" min="0" step="any" inputmode="decimal" aria-describedby="input-help error"></div>
+          </div>
+        </div>
+        <p class="helper">Basic + allowance is your salary before company SSF, split 60 / 40. Payslip gross also includes company SSF.</p>
+        <p id="error" role="status"></p>
+        <button id="reset" type="button">Reset to example</button>
+      </section>
+      <div>
+        <section class="summary" aria-labelledby="takehome-title" aria-live="polite" aria-atomic="true">
+          <div class="eyebrow" id="takehome-title">Estimated monthly take-home after tax</div>
+          <div class="amount"><small>NPR</small> <output data-value="netTakeHome">--</output></div>
+          <p>After your SSF contribution and estimated annual income tax divided by 12. Excludes bonus cash.</p>
+          <div class="summary-grid">
+            <div><span>Monthly CTC</span><strong><output data-value="ctc">--</output></strong></div>
+            <div><span>Annual CTC</span><strong><output data-value="annualCtc">--</output></strong></div>
+            <div><span>Dashain bonus / year</span><strong><output data-value="bonus">--</output></strong></div>
+            <div><span>Total SSF / month</span><strong><output data-value="totalSsf">--</output></strong></div>
+            <div><span>Estimated tax / month</span><strong><output data-value="monthlyTax">--</output></strong></div>
+            <div><span>Annual net incl. bonus</span><strong><output data-value="annualNetWithBonus">--</output></strong></div>
+          </div>
+        </section>
+        <div class="note"><strong>Payslip gross already includes company SSF.</strong> Your slip deducts both SSF contributions together. CTC adds only the annual Dashain bonus spread over 12 months to that gross.</div>
+      </div>
+    </div>
+    <section class="panel breakdown" aria-labelledby="breakdown-title">
+      <div class="panel-heading"><h2 id="breakdown-title">Where it all goes</h2><span class="badge">All amounts in NPR</span></div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th scope="col">Component</th><th scope="col">Monthly</th><th scope="col">Annual</th></tr></thead>
+          <tbody>
+            <tr><td>Basic salary<small>60% of basic + allowance</small></td><td data-value="basic"></td><td data-value="annualBasic"></td></tr>
+            <tr><td>Allowance<small>40% of basic + allowance</small></td><td data-value="allowance"></td><td data-value="annualAllowance"></td></tr>
+            <tr class="total"><td>Salary subtotal<small>Basic + allowance, before company SSF</small></td><td data-value="salary"></td><td data-value="annualSalary"></td></tr>
+            <tr><td>Company SSF contribution<small>20% of basic, included in payslip gross</small></td><td data-value="employerSsf"></td><td data-value="annualEmployerSsf"></td></tr>
+            <tr class="total"><td>Gross pay (payslip)<small>Salary subtotal + company SSF</small></td><td data-value="gross"></td><td data-value="annualGross"></td></tr>
+            <tr><td>Dashain bonus<small>One month's basic, paid annually</small></td><td data-value="monthlyBonus"></td><td data-value="bonus"></td></tr>
+            <tr class="total"><td>Total CTC</td><td data-value="ctc"></td><td data-value="annualCtc"></td></tr>
+            <tr><td>Your SSF contribution<small>11% of basic; part of the combined deduction below</small></td><td data-value="employeeSsf"></td><td data-value="annualEmployeeSsf"></td></tr>
+            <tr class="deduction"><td>Payslip SSF deduction<small>31% of basic: company 20% + your 11%</small></td><td>-<span data-value="totalSsf"></span></td><td>-<span data-value="annualTotalSsf"></span></td></tr>
+            <tr class="total"><td>Regular take-home before tax<small>Excludes the Dashain bonus</small></td><td data-value="takeHome"></td><td data-value="annualTakeHome"></td></tr>
+            <tr class="deduction"><td>Estimated income tax<small>Includes bonus in annual tax; spread evenly over 12 months</small></td><td>-<span data-value="monthlyTax"></span></td><td>-<span data-value="annualTax"></span></td></tr>
+            <tr class="total"><td>Estimated regular take-home after tax<small>Excludes bonus cash; includes its tax</small></td><td data-value="netTakeHome"></td><td data-value="annualNetTakeHome"></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <details>
+        <summary>The calculation behind your package</summary>
+        <p>Salary subtotal = basic + allowance. Basic = subtotal &times; 60%. Allowance = subtotal &times; 40%. Company SSF = basic &times; 20%. Your SSF = basic &times; 11%.</p>
+        <p>Payslip gross = subtotal + company SSF = subtotal &times; 1.12. Payslip SSF deduction = basic &times; 31%. Take-home before tax = payslip gross - combined SSF = subtotal &times; 0.934.</p>
+        <p>Keeping your stated Dashain rule: annual bonus = one month's basic. Monthly CTC = payslip gross + basic &divide; 12 = subtotal &times; 1.17. Company SSF is counted only once. Annual regular take-home excludes the bonus.</p>
+      </details>
+      <details open>
+        <summary>Income tax estimate: Nepal FY 2083/84, resident SSF contributor</summary>
+        <p>Annual assessable income (salary, employer SSF and Dashain bonus): NPR <output data-value="annualCtc">--</output>.<br>Eligible retirement deduction: NPR <output data-value="retirementDeduction">--</output>.<br>Annual taxable income: NPR <output data-value="taxableIncome">--</output>.<br>Estimated annual tax: NPR <output data-value="annualTax">--</output>.</p>
+        <p>The combined employee + employer SSF deduction is limited to the lowest of actual annual contributions, NPR 5,00,000, or one-third of assessable income. The first 10 lakh of taxable income is exempt for SSF contributors. Only the portion within each higher band is taxed.</p>
+        <div class="table-wrap">
+          <table aria-label="Annual marginal income tax rates for SSF contributors">
+            <thead><tr><th scope="col">Annual taxable income band (NPR)</th><th scope="col">Marginal rate</th></tr></thead>
+            <tbody>
+              <tr><td>First 10,00,000</td><td>0% (SSF exemption)</td></tr>
+              <tr><td>10,00,000 to 15,00,000</td><td>10%</td></tr>
+              <tr><td>15,00,000 to 25,00,000</td><td>20%</td></tr>
+              <tr><td>25,00,000 to 40,00,000</td><td>27%</td></tr>
+              <tr><td>Above 40,00,000</td><td>29%</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>Estimate assumes a full year at this salary, one basic-salary bonus, SSF membership and no other income, deductions or rebates. Actual monthly withholding may differ. No additional SSF on the bonus is assumed.</p>
+        <p>Published guidance: <a href="https://cma.com.np/knowledge-centre/articles/fy-2083-84-individual-income-tax-rates-in-nepal.html" target="_blank" rel="noopener noreferrer">FY 2083/84 tax slabs</a> and <a href="https://www.sundargautam.com.np/blog/nepal-salary-tax-calculation-2083-84/" target="_blank" rel="noopener noreferrer">retirement deduction treatment</a>. These are secondary sources; confirm applicability with payroll. This calculator is not a tax filing tool.</p>
+      </details>
+    </section>
+    <footer>Uses your company-specific SSF rules and an estimated FY 2083/84 income tax calculation, not tax advice. Other deductions and rebates are not included.<br>Everything is calculated in your browser. No salary data is sent or stored.</footer>
+  </main>
+  <script src="salary.js"></script>
+</body>
+</html>
